@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} — Attendance Portal{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('students') }}">Students</a></li>
+    <li class="breadcrumb-item active">{{ student.name }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex align-items-center mb-4 gap-3">
+  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+       style="width:56px;height:56px;font-size:1.4rem;">
+    {{ student.name[0].upper() }}
+  </div>
+  <div>
+    <h4 class="fw-bold mb-0">{{ student.name }}</h4>
+    <span class="text-muted">{{ student.student_id }} · {{ student.email }}</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Enrolled Courses -->
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header bg-white fw-semibold py-3">Enrolled Courses</div>
+      <div class="card-body p-0">
+        {% if enrollments %}
+        <ul class="list-group list-group-flush">
+          {% for e in enrollments %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{{ url_for('course_detail', course_id=e.course_id) }}" class="fw-semibold text-decoration-none">
+                {{ e.course.name }}
+              </a>
+              <div class="text-muted small">{{ e.course.code }}</div>
+            </div>
+            {% set rate = student.attendance_rate(e.course_id) %}
+            {% if rate is not none %}
+            <span class="badge rounded-pill
+              {% if rate >= 75 %}bg-success{% elif rate >= 50 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ rate }}%
+            </span>
+            {% else %}
+            <span class="badge bg-secondary rounded-pill">No records</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted p-3 mb-0">Not enrolled in any course.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance History -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header bg-white fw-semibold py-3">Attendance History</div>
+      <div class="card-body p-0">
+        {% if records %}
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Date</th><th>Course</th><th>Status</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>{{ r.date }}</td>
+              <td><a href="{{ url_for('course_detail', course_id=r.course_id) }}">{{ r.course.code }}</a></td>
+              <td>
+                <span class="badge badge-{{ r.status }} px-2 py-1 rounded-pill text-capitalize">
+                  {{ r.status }}
+                </span>
+              </td>
+              <td class="text-muted small">{{ r.notes or '' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted p-3 mb-0">No attendance records yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
